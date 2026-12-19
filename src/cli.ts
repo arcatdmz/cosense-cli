@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { renderHelp, message as terminalMessage } from './mini-terminal.ts';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -193,7 +194,14 @@ const renderTopLevelHelp = (): string => {
 const [, , command, ...rest] = process.argv;
 
 if (command === '--help') {
-  process.stdout.write(`${renderTopLevelHelp()}\n`);
+  process.stdout.write(
+    renderHelp(
+      'cosense',
+      'Cosenseのページを検索・閲覧・編集',
+      'whoami',
+      `${renderTopLevelHelp()}\n`
+    )
+  );
   process.exit(0);
 }
 
@@ -205,20 +213,35 @@ if (command === '--version') {
 const spec = command ? commands[command] : undefined;
 if (!spec) {
   process.stderr.write(
-    `invalid command${command ? `: ${command}` : ''}\n` +
-      'See `cosense --help` for usage.\n'
+    terminalMessage(
+      'error',
+      `invalid command${command ? `: ${command}` : ''}\n` +
+        'See `cosense --help` for usage.\n'
+    )
   );
   process.exit(2);
 }
 
 if (rest.includes('--help')) {
-  process.stdout.write(`${spec.help}\n`);
+  process.stdout.write(
+    renderHelp(
+      'cosense',
+      'Cosenseのページを検索・閲覧・編集',
+      'whoami',
+      `${spec.help}\n`
+    )
+  );
   process.exit(0);
 }
 
 try {
   await spec.handler(rest);
 } catch (err) {
-  process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+  process.stderr.write(
+    terminalMessage(
+      'error',
+      `${err instanceof Error ? err.message : String(err)}\n`
+    )
+  );
   process.exit(1);
 }
